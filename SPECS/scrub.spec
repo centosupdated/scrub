@@ -1,11 +1,19 @@
+%bcond_without check
+
 Name:		scrub
 Version:	2.5.2
-Release:	12%{?dist}
+Release:	14%{?dist}
 Summary:	Disk scrubbing program
 License:	GPLv2+
 Group:		System Environment/Base
 URL:		http://code.google.com/p/diskscrub/
 Source0:	http://diskscrub.googlecode.com/files/%{name}-%{version}.tar.bz2
+
+BuildRequires: autoconf automake libtool
+BuildRequires: libgcrypt-devel
+
+Patch0: scrub-2.5.2-extentonly.patch
+Patch1: scrub-2.5.2-remove-aes-implementation.patch
 
 %description
 Scrub writes patterns on files or disk devices to make
@@ -19,9 +27,18 @@ the file system is full, then scrubbed as in 2).
 %prep
 %setup -q
 
+%patch0 -p1 -b .extent-only
+%patch1 -p1 -b .remove-aes
+
 %build
+./autogen.sh
 %configure
 make %{?_smp_mflags}
+
+%if %{with check}
+%check
+make check
+%endif
 
 %install
 make DESTDIR=%{buildroot} install
@@ -33,6 +50,13 @@ make DESTDIR=%{buildroot} install
 %{_mandir}/man1/scrub.1*
 
 %changelog
+* Tue Jul 16 2019 Daniel Kopecek <dkopecek@redhat.com> - 2.5.2-14
+Resolves: rhbz#1689897 - Missing '--extent-only' patch
+Resolves: rhbz#1630298 - Removal of component scrub or its crypto from RHEL
+
+* Tue May 14 2019 Daniel Kopecek <dkopecek@redhat.com> - 2.5.2-13
+- spec: added check phase (conditional, enabled by default)
+
 * Fri Feb 09 2018 Fedora Release Engineering <releng@fedoraproject.org> - 2.5.2-12
 - Rebuilt for https://fedoraproject.org/wiki/Fedora_28_Mass_Rebuild
 
