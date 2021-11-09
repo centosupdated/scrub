@@ -2,7 +2,7 @@
 
 Name:		scrub
 Version:	2.5.2
-Release:	14%{?dist}
+Release:	16%{?dist}
 Summary:	Disk scrubbing program
 License:	GPLv2+
 Group:		System Environment/Base
@@ -14,6 +14,8 @@ BuildRequires: libgcrypt-devel
 
 Patch0: scrub-2.5.2-extentonly.patch
 Patch1: scrub-2.5.2-remove-aes-implementation.patch
+Patch2: scrub-2.5.2-test-use-power-2-filesizes.patch
+Patch3: scrub-2.5.2-symlinkresolve.patch
 
 %description
 Scrub writes patterns on files or disk devices to make
@@ -29,6 +31,8 @@ the file system is full, then scrubbed as in 2).
 
 %patch0 -p1 -b .extent-only
 %patch1 -p1 -b .remove-aes
+%patch2 -p1 -b .test-use-power-2-filesizes
+%patch3 -p1 -b .symlinkresolve
 
 %build
 ./autogen.sh
@@ -50,6 +54,14 @@ make DESTDIR=%{buildroot} install
 %{_mandir}/man1/scrub.1*
 
 %changelog
+* Mon Aug 16 2021 Sergio Arroutbi <sarroutb@redhat.com> - 2.5.2-16
+- Fix covscan issues introduced in previous version
+  Resolves: rhbz#1920252
+
+* Thu Aug 12 2021 Sergio Arroutbi <sarroutb@redhat.com> - 2.5.2-15
+- Fix for symbolic link resolution
+  Resolves: rhbz#1920252
+
 * Tue Jul 16 2019 Daniel Kopecek <dkopecek@redhat.com> - 2.5.2-14
 Resolves: rhbz#1689897 - Missing '--extent-only' patch
 Resolves: rhbz#1630298 - Removal of component scrub or its crypto from RHEL
